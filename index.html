@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LeaveSync — Smart Leave Management</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+ <link rel="stylesheet" href="Leavesync.css">
+
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen">
+  <div class="login-orb" style="width:300px;height:300px;top:10%;left:5%;"></div>
+  <div class="login-orb" style="width:500px;height:500px;top:40%;left:55%;"></div>
+  <div class="login-orb" style="width:200px;height:200px;top:70%;left:15%;"></div>
+
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">📋</div>
+      <h1>LeaveSync</h1>
+      <p>Smart Leave Management System</p>
+    </div>
+
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('student', this)">Student</button>
+      <button class="role-tab" onclick="setRole('faculty', this)">Faculty</button>
+      <button class="role-tab" onclick="setRole('hod', this)">HOD</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input id="login-user" class="form-input" type="text" placeholder="Enter username" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input id="login-pass" class="form-input" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter') doLogin()" />
+    </div>
+
+    <div id="login-error" class="login-error" style="display:none;"></div>
+    <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+
+    <div class="demo-section">
+      <p class="demo-label">Quick Demo Access</p>
+      <div class="demo-btns">
+        <button class="demo-btn" onclick="fillDemo('student1','pass123','student')">🎓 Student</button>
+        <button class="demo-btn" onclick="fillDemo('faculty1','fac123','faculty')">👩‍🏫 Faculty</button>
+        <button class="demo-btn" onclick="fillDemo('hod1','hod123','hod')">🏛️ HOD</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ APP SHELL ══════════════ -->
+<div id="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-brand-icon">📋</span>
+      <span class="sidebar-brand-name">LeaveSync</span>
+    </div>
+    <div class="sidebar-subtitle">Leave Management</div>
+
+    <div id="user-card" class="user-card">
+      <div id="user-avatar" class="user-avatar">🎓</div>
+      <div id="user-name" class="user-name">—</div>
+      <div id="user-id"   class="user-id">—</div>
+      <span id="user-badge" class="user-badge">—</span>
+    </div>
+
+    <nav id="sidebar-nav"></nav>
+
+    <button class="logout-btn" onclick="logout()">🚪 Sign Out</button>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- ── Student: Dashboard ── -->
+    <div id="page-dashboard" class="page">
+      <div class="page-header">
+        <h2 class="page-title" id="dash-greeting">Welcome back! 👋</h2>
+        <p class="page-sub">Here's your leave summary at a glance.</p>
+      </div>
+      <div class="stats-grid" id="student-stats"></div>
+      <div class="card">
+        <div class="card-title">📄 My Leave Applications</div>
+        <div id="student-leave-table"><div class="empty-state"><div class="es-icon">📭</div><p>No applications yet.</p></div></div>
+      </div>
+    </div>
+
+    <!-- ── Student: Apply ── -->
+    <div id="page-apply" class="page">
+      <div class="page-header">
+        <h2 class="page-title">Apply for Leave</h2>
+        <p class="page-sub">Fill in the details below to submit your request.</p>
+      </div>
+      <div class="apply-grid">
+        <div>
+          <div class="card" style="margin-bottom:0;">
+            <div id="apply-flash" class="flash"></div>
+            <div class="field">
+              <label>Leave Type</label>
+              <select id="a-type">
+                <option value="">Select leave type</option>
+                <option>Medical Leave</option>
+                <option>Personal Leave</option>
+                <option>Family Emergency</option>
+                <option>Academic Activity</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="date-row">
+              <div class="field"><label>From Date</label><input id="a-from" type="date" oninput="calcDays()" /></div>
+              <div class="field"><label>To Date</label>  <input id="a-to"   type="date" oninput="calcDays()" /></div>
+            </div>
+            <div id="duration-pill" class="duration-pill"></div>
+            <div class="field">
+              <label>Reason for Leave</label>
+              <textarea id="a-reason" placeholder="Briefly describe your reason..."></textarea>
+            </div>
+            <button class="btn-submit" onclick="submitLeave()">Submit Application →</button>
+          </div>
+        </div>
+        <div class="policy-box">
+          <h3>📌 Leave Policy</h3>
+          <div class="policy-item"><strong>Medical Leave</strong><span>Up to 7 days/semester. Medical certificate may be required.</span></div>
+          <div class="policy-item"><strong>Personal Leave</strong><span>Up to 3 days/semester. Prior approval strongly recommended.</span></div>
+          <div class="policy-item"><strong>Family Emergency</strong><span>Case-by-case. HOD approval required.</span></div>
+          <div class="policy-item"><strong>Academic Activity</strong><span>Competitions, fests, etc. Faculty letter required.</span></div>
+          <div class="policy-item"><strong>Other</strong><span>Subject to HOD discretion and justification.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Student: Tracker ── -->
+    <div id="page-tracker" class="page">
+      <div class="page-header">
+        <h2 class="page-title">Leave Status Tracker</h2>
+        <p class="page-sub">Real-time progress of all your applications.</p>
+      </div>
+      <div id="tracker-container"></div>
+    </div>
+
+    <!-- ── Faculty: Review ── -->
+    <div id="page-review" class="page">
+      <div class="page-header">
+        <h2 class="page-title">Faculty Review Panel</h2>
+        <p class="page-sub">Review student applications and forward to HOD.</p>
+      </div>
+      <div class="stats-grid three" id="faculty-stats"></div>
+      <div class="card">
+        <div class="card-title">⏳ Pending Applications</div>
+        <div id="faculty-pending"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📁 Reviewed Applications</div>
+        <div id="faculty-reviewed"></div>
+      </div>
+    </div>
+
+    <!-- ── HOD: Panel ── -->
+    <div id="page-hod" class="page">
+      <div class="page-header">
+        <h2 class="page-title">HOD Dashboard</h2>
+        <p class="page-sub">Final approval authority for all leave requests.</p>
+      </div>
+      <div class="hod-grid" id="hod-stats"></div>
+      <div class="card">
+        <div class="card-title">⏳ Awaiting Final Approval</div>
+        <div id="hod-pending"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 All Applications</div>
+        <div id="hod-all-table"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+</body>
+<script src="script.js"></script>
+
+</html>
